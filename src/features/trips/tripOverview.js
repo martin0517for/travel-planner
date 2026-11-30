@@ -1,6 +1,6 @@
 /**
  * tripOverview.js — 旅程「總覽」頁。
- * 上方是旅程資訊與「編輯」，下面是航班、住宿、活動區塊（2026-11-01；活動是 9.5）。
+ * 上方是旅程資訊與「編輯」，下面是備忘錄（v0.15.0）、航班、住宿、活動區塊（2026-11-01；活動是 9.5）。
  * 三個區塊用同一種「日期時間軸」列表（方案 B）：左邊日期、中間圖示、右邊名稱與時間。
  */
 import { html, render } from "../../core/html.js";
@@ -18,6 +18,7 @@ import { openAccommodationDetail, stayTitle, nightsText } from "../accommodation
 import { activityStore } from "../../data/activities.js";
 import { openActivityForm } from "../activities/activityForm.js";
 import { openActivityDetail, activityPlacesShort, activityMeta } from "../activities/activityDetail.js";
+import { memoSection, wireMemoSection } from "../memos/memoSection.js";
 
 export function renderTripOverview(container, trip, refresh) {
   const status = tripStatus(trip.startDate, trip.endDate);
@@ -41,7 +42,9 @@ export function renderTripOverview(container, trip, refresh) {
 
       <div class="perforation" aria-hidden="true"></div>
 
-      <div class="section-head">
+      ${memoSection(trip)}
+
+      <div class="section-head section-head--spaced">
         <h3 class="section-head__title">航班</h3>
         <button type="button" class="btn btn--small" data-action="add-flight">${icon("plus")}新增</button>
       </div>
@@ -66,6 +69,8 @@ export function renderTripOverview(container, trip, refresh) {
         : html`<p class="muted">還沒有活動。例如：環球影城、一日遊。</p>`}
     `
   );
+
+  wireMemoSection(container, trip, refresh);
 
   container.querySelector('[data-action="add-flight"]').addEventListener("click", () =>
     openFlightForm({ tripId: trip.id, onSaved: refresh })

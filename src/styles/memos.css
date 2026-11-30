@@ -1,0 +1,101 @@
+/* ============================================
+   memos.css — 總覽頁的備忘錄（v0.15.0，2026-11-30）
+   卡片外觀同下面的航班、住宿、活動列表（.tl）；勾選框沿用清單的 .tp-check
+   ============================================ */
+.memo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--color-paper-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.memo-list > li + li { border-top: 1px solid var(--color-line); }
+
+.memo-count {
+  margin-left: var(--space-2);
+  letter-spacing: 0;
+}
+
+.memo-row {
+  display: flex;
+  align-items: center;
+}
+.memo-row .tp-check { min-height: 52px; }
+.memo-row__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-1);
+  text-align: left;
+}
+.memo-row__main:active { background: var(--color-pressed); }
+.memo-row__title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.memo-row__sub {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font-size: 0.8rem;
+  color: var(--color-ink-soft);
+}
+.memo-row__part {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.memo-row__part--fixed { flex-shrink: 0; }
+.memo-row__part .icon { width: 13px; height: 13px; flex-shrink: 0; }
+.memo-row__part span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.memo-row__part + .memo-row__part::before {
+  content: "・";
+  flex-shrink: 0;
+}
+/* 完成：變淡（勾選框維持清楚，方便取消），不加刪除線（同筆記） */
+.memo-row.is-done .memo-row__main { opacity: 0.45; }
+
+.memo-divider {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--color-ink-soft);
+  background: var(--color-paper);
+}
+
+.memo-all-done {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  font-size: 0.85rem;
+  color: var(--color-ink-soft);
+}
+.memo-all-done .icon { width: 16px; height: 16px; }
+
+.memo-toggle {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--color-ink-soft);
+}
+.memo-toggle:active { background: var(--color-pressed); }
+.memo-toggle .icon { width: 16px; height: 16px; }

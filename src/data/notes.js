@@ -23,6 +23,7 @@
 import { readCollection, writeCollection, newId, isValidId } from "../core/storage.js";
 import { safeUrl } from "../core/html.js";
 import { tripPlaceStore } from "./tripPlaces.js";
+import { memoStore } from "./memos.js";
 
 const COLLECTION = "notes";
 const STORAGE_FAIL = "儲存失敗：手機本機空間不足，或瀏覽器不允許儲存（例如無痕模式）";
@@ -189,6 +190,7 @@ export const noteStore = {
     const next = all.filter((n) => n.id !== id);
     if (next.length === all.length) return { ok: false, errors: ["找不到這則筆記"] };
     if (!save(next)) return { ok: false, errors: [STORAGE_FAIL] };
+    memoStore.dropNote(id); // v0.15.0：備忘錄引用的這則筆記一起拿掉（不擋刪除）
     return { ok: true };
   },
 

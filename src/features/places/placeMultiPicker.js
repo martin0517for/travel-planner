@@ -139,7 +139,7 @@ export function openPlaceMultiPicker({ title = "選擇地點", tripId = "", sele
             const i = selected.indexOf(id);
             if (i === -1) {
               if (selected.length >= max) {
-                window.alert(`一個活動最多 ${max} 個地點`);
+                window.alert(`最多 ${max} 個地點`);
                 return;
               }
               selected.push(id);

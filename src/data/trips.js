@@ -24,6 +24,7 @@ import { activityStore } from "./activities.js";
 import { tripPlaceStore } from "./tripPlaces.js";
 import { dayPlanStore } from "./dayPlans.js";
 import { noteStore } from "./notes.js";
+import { memoStore } from "./memos.js";
 
 const COLLECTION = "trips";
 export const NAME_MAX = 40;
@@ -116,6 +117,7 @@ export const tripStore = {
     dayPlanStore.removeByTrip(id);
     tripPlaceStore.removeByTrip(id);
     noteStore.removeByTrip(id);
+    memoStore.removeByTrip(id); // v0.15.0
     return { ok: true };
   },
 };

@@ -3,7 +3,7 @@
  *
  * 備份檔格式（JSON）：
  *   { app: "travel-planner", format: 1, version: "0.10.0", exportedAt: ISO,
- *     data: { trips, places, flights, accommodations, activities, dayPlans, tripPlaces, notes, settings } }
+ *     data: { trips, places, flights, accommodations, activities, dayPlans, tripPlaces, notes, memos, settings } }
  *
  * 匯入只做「取代全部」。備份檔一律視為不可信（資安原則 2）：
  *   - 檔案大小上限 5 MB；必須是這個 App 的備份格式
@@ -22,6 +22,7 @@ import { normalizeActivity } from "./activities.js";
 import { normalizePlan } from "./dayPlans.js";
 import { normalizeTripPlace } from "./tripPlaces.js";
 import { normalizeNote } from "./notes.js";
+import { normalizeMemo } from "./memos.js";
 import { migrateItemNotes } from "./placeNotes.js";
 import { normalizeSettings } from "./settings.js";
 
@@ -38,12 +39,16 @@ const KINDS = [
   { key: "dayPlans", normalize: normalizePlan, label: "天的行程" },
   { key: "tripPlaces", normalize: normalizeTripPlace, label: "個想去的地點" },
   { key: "notes", normalize: normalizeNote, label: "則筆記" },
+  { key: "memos", normalize: normalizeMemo, label: "則備忘錄" }, // v0.15.0（舊備份沒有 → 當作空的）
 ];
 
 /** 目前手機上的全部資料 → 備份檔物件（每一筆都先整理過） */
 export function buildBackup() {
   const data = {};
   for (const k of KINDS) data[k.key] = readCollection(k.key).map(k.normalize).filter(Boolean);
+  // 備忘錄只帶還存在的筆記（避免匯入時因引用檢查整份被拒）
+  const noteIds = new Set(data.notes.map((n) => n.id));
+  data.memos = data.memos.map((m) => ({ ...m, noteIds: m.noteIds.filter((id) => noteIds.has(id)) }));
   data.settings = [normalizeSettings(readCollection("settings")[0])];
   return { app: "travel-planner", format: FORMAT, version: APP_VERSION, exportedAt: new Date().toISOString(), data };
 }
@@ -149,6 +154,14 @@ function checkReferences(data) {
   for (const n of data.notes) {
     needTrip("notes", n);
     n.placeIds.forEach((id) => needPlace("notes", id)); // v0.12.0
+  }
+  const notes = new Set(data.notes.map((n) => n.id));
+  for (const m of data.memos) {
+    needTrip("memos", m);
+    m.placeIds.forEach((id) => needPlace("memos", id)); // v0.15.0
+    m.noteIds.forEach((id) => {
+      if (!notes.has(id)) errors.push("「memos」引用了不存在的筆記");
+    });
   }
   return [...new Set(errors)];
 }
