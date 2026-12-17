@@ -153,7 +153,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* 右邊：導航（圖示）或排序中的 ▲▼ */
+/* 右邊：導航（圖示）或編輯中的拖動把手 */
 .sch-row__nav {
   width: 44px;
   flex-shrink: 0;
@@ -164,12 +164,56 @@
 }
 .sch-row__nav .icon { width: 18px; height: 18px; }
 .sch-row__nav:active { background: var(--color-pressed); }
-.sch-row__sort {
+
+/* ---- 編輯（v0.17.0）：拖動排序、拖 Day 分頁交換兩天 ---- */
+.sch-edit-hint { margin-top: 0; }
+.sch.is-sorting .sch-row,
+.day-tabs.is-editing .day-tab {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.sch-row__handle {
+  width: 48px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  flex-shrink: 0;
-  padding-right: var(--space-1);
+  justify-content: center;
+  color: var(--color-ink-soft);
+  touch-action: none; /* 按住把手馬上拖，不捲動頁面 */
+  cursor: grab;
 }
+.sch-row__handle .icon { width: 20px; height: 20px; }
+.sch-row.is-pressing,
+.day-tab.is-pressing { background: var(--color-pressed); }
+.sch.is-drag-active { overflow: visible; }
+.sch.is-drag-active .sch-row:not(.is-dragging) { transition: transform 0.15s ease; }
+.sch-row.is-dragging {
+  position: relative;
+  z-index: 10;
+  background: var(--color-paper-card);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  cursor: grabbing;
+}
+.sch-row.is-dragging + .sch-row { border-top-color: transparent; }
+.day-tab.is-drag-source { opacity: 0.35; }
+.day-tab.is-drop-target {
+  border: 2px dashed var(--color-ink);
+  background: var(--color-pressed);
+}
+.day-tab.is-drop-target.is-active { background: var(--color-accent); }
+.day-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 3500;
+  pointer-events: none;
+  opacity: 0.92;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  border-color: var(--color-ink);
+}
+.sch-swap-fixed .icon { margin-top: 2px; }
 
 .sch-empty { margin: var(--space-4) 0; text-align: center; }
 .sch-add { margin-top: var(--space-4); }

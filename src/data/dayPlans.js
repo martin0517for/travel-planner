@@ -420,7 +420,7 @@ export const dayPlanStore = {
     return { ok: true };
   },
 
-  /** 儲存這天的排列順序（▲▼ 之後呼叫） */
+  /** 儲存這天的排列順序（v0.17.0 起是拖動之後呼叫） */
   setOrder(tripId, day, order) {
     if (!isValidId(tripId) || !validDay(day)) return { ok: false, errors: ["找不到這一天"] };
     const all = loadAll();
@@ -448,6 +448,36 @@ export const dayPlanStore = {
     const next = all.filter((p) => !(p.tripId === tripId && p.day === day));
     if (next.length === all.length) return { ok: true };
     if (!save(next)) return { ok: false, errors: [STORAGE_FAIL] };
+    return { ok: true };
+  },
+
+  /**
+   * 交換兩天的行程（v0.17.0，行程頁「編輯」拖 Day 分頁）。
+   * 交換的：自己加的行程項目（items）、排進來的日期未定航班／住宿／活動（placed）。
+   * 不交換的：有日期的航班、住宿、活動（照自己的日期出現）、那天「從行程移除」的紀錄（hidden）。
+   * 新的順序＝搬過來的項目照原本那天的順序；留在原地的（有日期的）由畫面依預設位置插入。
+   */
+  swapDays(tripId, dayA, dayB) {
+    if (!isValidId(tripId) || !validDay(dayA) || !validDay(dayB) || dayA === dayB) {
+      return { ok: false, errors: ["找不到這一天"] };
+    }
+    const all = loadAll();
+    const a = ensurePlan(all, tripId, dayA);
+    const b = ensurePlan(all, tripId, dayB);
+    const movable = (plan) => {
+      const refs = new Set([...plan.items.map((it) => `i:${it.id}`), ...plan.placed]);
+      return [...plan.order.filter((r) => refs.has(r)), ...[...refs].filter((r) => !plan.order.includes(r))];
+    };
+    const aMoved = movable(a);
+    const bMoved = movable(b);
+    const now = new Date().toISOString();
+    [a.items, b.items] = [b.items, a.items];
+    [a.placed, b.placed] = [b.placed, a.placed];
+    a.order = cleanOrder(bMoved);
+    b.order = cleanOrder(aMoved);
+    a.updatedAt = now;
+    b.updatedAt = now;
+    if (!save(all)) return { ok: false, errors: [STORAGE_FAIL] };
     return { ok: true };
   },
 
