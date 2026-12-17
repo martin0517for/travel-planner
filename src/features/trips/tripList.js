@@ -10,8 +10,7 @@ import { html, render } from "../../core/html.js";
 import { icon } from "../../core/icons.js";
 import { tripStatus, formatRange } from "../../core/dates.js";
 import { tripStore } from "../../data/trips.js";
-import { openTripForm } from "./tripForm.js";
-import { navigate } from "../../core/router.js";
+import { openAddChoice } from "./tripImport.js";
 
 export function renderTripList(container) {
   paint(container);
@@ -61,11 +60,8 @@ function paint(container) {
     `
   );
 
-  container.querySelectorAll('[data-action="add"]').forEach((btn) =>
-    btn.addEventListener("click", () =>
-      openTripForm({ onSaved: (trip) => navigate(`/trips/${trip.id}`) })
-    )
-  );
+  // v0.16.0：「新增」先選「新增旅程｜從檔案匯入」
+  container.querySelectorAll('[data-action="add"]').forEach((btn) => btn.addEventListener("click", openAddChoice));
 }
 
 function tripCard(trip) {

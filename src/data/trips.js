@@ -7,6 +7,9 @@
  *   destination  string   選填，最多 40 字
  *   startDate    string   選填，"YYYY-MM-DD" 或 ""
  *   endDate      string   選填，"YYYY-MM-DD" 或 ""；有填就必須有出發日，且不能早於出發日
+ *   importedPlaceIds string[] 從分享檔匯入時新增的地點 id（v0.16.0）；自己建立的旅程是 []。
+ *                     刪除旅程時可以一起刪掉這些地點（只刪沒有用在其他旅程的）。
+ *                     讀取時只檢查格式、去重；地點是否還存在由用到的地方檢查（這個檔案不 import places.js）。
  *   createdAt / updatedAt  ISO 時間字串
  *
  * 資安：
@@ -29,6 +32,7 @@ import { memoStore } from "./memos.js";
 const COLLECTION = "trips";
 export const NAME_MAX = 40;
 export const DESTINATION_MAX = 40;
+const IMPORTED_MAX = 5000;
 const STORAGE_FAIL = "儲存失敗：手機本機空間不足，或瀏覽器不允許儲存（例如無痕模式）";
 
 function cleanText(value, max) {
@@ -46,9 +50,20 @@ export function normalizeTrip(raw) {
     destination: cleanText(raw.destination, DESTINATION_MAX),
     startDate: isValidDate(raw.startDate) ? raw.startDate : "",
     endDate: isValidDate(raw.endDate) ? raw.endDate : "",
+    importedPlaceIds: cleanIdList(raw.importedPlaceIds),
     createdAt: typeof raw.createdAt === "string" ? raw.createdAt : "",
     updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : "",
   };
+}
+
+function cleanIdList(list) {
+  if (!Array.isArray(list)) return [];
+  const out = new Set();
+  for (const id of list) {
+    if (isValidId(id)) out.add(id);
+    if (out.size >= IMPORTED_MAX) break;
+  }
+  return [...out];
 }
 
 function loadAll() {
@@ -87,7 +102,7 @@ export const tripStore = {
     const { errors, value } = validateTripInput(input);
     if (errors.length) return { ok: false, errors };
     const now = new Date().toISOString();
-    const trip = { id: newId("trip"), ...value, createdAt: now, updatedAt: now };
+    const trip = { id: newId("trip"), ...value, importedPlaceIds: [], createdAt: now, updatedAt: now };
     const all = loadAll();
     all.push(trip);
     if (!writeCollection(COLLECTION, all)) return { ok: false, errors: [STORAGE_FAIL] };

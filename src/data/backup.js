@@ -49,6 +49,9 @@ export function buildBackup() {
   // 備忘錄只帶還存在的筆記（避免匯入時因引用檢查整份被拒）
   const noteIds = new Set(data.notes.map((n) => n.id));
   data.memos = data.memos.map((m) => ({ ...m, noteIds: m.noteIds.filter((id) => noteIds.has(id)) }));
+  // 旅程的「匯入時新增的地點」只帶還存在的地點（v0.16.0）
+  const placeIds = new Set(data.places.map((p) => p.id));
+  data.trips = data.trips.map((t) => ({ ...t, importedPlaceIds: t.importedPlaceIds.filter((id) => placeIds.has(id)) }));
   data.settings = [normalizeSettings(readCollection("settings")[0])];
   return { app: "travel-planner", format: FORMAT, version: APP_VERSION, exportedAt: new Date().toISOString(), data };
 }
@@ -72,6 +75,9 @@ export function parseBackup(text) {
     raw = JSON.parse(text);
   } catch {
     return fail("看不懂這個檔案：不是 JSON 格式");
+  }
+  if (raw && typeof raw === "object" && raw.app === "travel-planner" && raw.kind === "trip") {
+    return fail("這是分享的旅程檔，不是完整備份。請到「我的旅程 → 新增 → 從檔案匯入」。");
   }
   if (!raw || typeof raw !== "object" || raw.app !== "travel-planner" || !raw.data || typeof raw.data !== "object") {
     return fail("這不是旅行規劃的備份檔");
@@ -124,6 +130,10 @@ function checkReferences(data) {
   const trips = new Set(data.trips.map((t) => t.id));
   const places = new Set(data.places.map((p) => p.id));
   const errors = [];
+  for (const t of data.trips) {
+    // v0.16.0：匯入時新增的地點
+    if (t.importedPlaceIds.some((id) => !places.has(id))) errors.push("「trips」引用了不存在的地點");
+  }
   const needTrip = (key, item) => {
     if (!trips.has(item.tripId)) errors.push(`「${key}」引用了不存在的旅程`);
   };

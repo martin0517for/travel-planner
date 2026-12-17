@@ -1,12 +1,12 @@
 /**
  * tripOverview.js — 旅程「總覽」頁。
- * 上方是旅程資訊與「編輯」，下面是備忘錄（v0.15.0）、航班、住宿、活動區塊（2026-11-01；活動是 9.5）。
+ * 上方是旅程資訊與「詳細」（v0.16.0：預覽裡分享、編輯），下面是備忘錄（v0.15.0）、航班、住宿、活動區塊（2026-11-01；活動是 9.5）。
  * 三個區塊用同一種「日期時間軸」列表（方案 B）：左邊日期、中間圖示、右邊名稱與時間。
  */
 import { html, render } from "../../core/html.js";
 import { tripStatus, formatRange, parseDate, formatDateShort } from "../../core/dates.js";
 import { placeStore } from "../../data/places.js";
-import { openTripForm } from "./tripForm.js";
+import { openTripDetail } from "./tripShareUi.js";
 import { navigate } from "../../core/router.js";
 import { icon } from "../../core/icons.js";
 import { flightStore, directionLabel } from "../../data/flights.js";
@@ -35,7 +35,7 @@ export function renderTripOverview(container, trip, refresh) {
             ${trip.destination ? html`<div class="trip-head__dest">${trip.destination}</div>` : ""}
             <div class="trip-head__dates">${formatRange(trip.startDate, trip.endDate)}</div>
           </div>
-          <button type="button" class="btn btn--small" data-action="edit">編輯</button>
+          <button type="button" class="btn btn--small" data-action="detail">詳細</button>
         </div>
         <div class="trip-head__status">${statusText(status)}</div>
       </section>
@@ -102,12 +102,9 @@ export function renderTripOverview(container, trip, refresh) {
     })
   );
 
-  container.querySelector('[data-action="edit"]').addEventListener("click", () =>
-    openTripForm({
-      trip,
-      onSaved: refresh,
-      onDeleted: () => navigate("/trips"),
-    })
+  // v0.16.0：「詳細」→ 旅程預覽（底部「分享｜編輯」）
+  container.querySelector('[data-action="detail"]').addEventListener("click", () =>
+    openTripDetail({ trip, onChanged: refresh, onDeleted: () => navigate("/trips") })
   );
 }
 

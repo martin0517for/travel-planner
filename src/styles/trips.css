@@ -194,3 +194,29 @@
 .tl__meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tl__sub { font-size: 0.82rem; color: var(--color-ink-soft); }
 .tl__meta { font-family: var(--font-mono); font-size: 0.74rem; color: var(--color-ink-soft); }
+/* 分享旅程（v0.16.0）：分享面板、新增的選擇、匯入摘要、刪除確認的勾選 */
+.share-lead { margin: 0 0 var(--space-3); font-size: 0.9rem; line-height: 1.65; color: var(--color-ink-soft); }
+.share-opts { border-radius: var(--radius-md); background: var(--color-paper-card); overflow: hidden; }
+.share-opt { display: flex; color: inherit; align-items: center; width: 100%; text-align: left; padding: 0 var(--space-3) 0 0; }
+.share-opt + .share-opt { border-top: 1px solid var(--color-line); }
+.share-opt .tp-check { min-height: 56px; }
+.share-opt__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) 0; }
+.share-opt__title { font-size: 0.93rem; font-weight: 500; }
+.share-opt__sub { font-size: 0.8rem; line-height: 1.5; color: var(--color-ink-soft); }
+.share-foot { margin: var(--space-3) 0 0; text-align: center; font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-ink-soft); }
+
+.pick-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.pick-row { display: flex; align-items: flex-start; gap: var(--space-3); width: 100%; text-align: left; padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-paper-card); }
+.pick-row:active { background: var(--color-pressed); }
+.pick-row__icon { width: 36px; height: 36px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); background: var(--color-paper); }
+.pick-row__icon .icon { width: 20px; height: 20px; }
+.pick-row__text { display: flex; flex-direction: column; gap: 3px; }
+.pick-row__text b { font-size: 0.98rem; }
+.pick-row__text small { font-size: 0.8rem; line-height: 1.5; color: var(--color-ink-soft); }
+
+.imp-trip { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-paper-card); }
+.imp-trip__name { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; }
+.imp-trip__meta { margin-top: 2px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-ink-soft); }
+.imp-info { display: flex; gap: var(--space-2); margin: 0 0 var(--space-3); padding: var(--space-3); border-radius: var(--radius-sm); background: var(--color-pressed); font-size: 0.85rem; line-height: 1.6; }
+.imp-info .icon { width: 18px; height: 18px; flex-shrink: 0; }
+

@@ -16,6 +16,7 @@ import { openSheet } from "../../core/sheet.js";
 import { applyTheme } from "../../core/theme.js";
 import { navigate } from "../../core/router.js";
 import { APP_VERSION } from "../../core/version.js";
+import { shareJsonFile } from "../../core/shareFile.js";
 import { settingsStore, THEMES } from "../../data/settings.js";
 import { buildBackup, backupFileName, parseBackup, restoreBackup, MAX_FILE_BYTES } from "../../data/backup.js";
 
@@ -95,30 +96,9 @@ function paint(container) {
 
 /** 匯出：分享選單（iPhone）或下載；成功時記下上次備份時間。回傳 true＝完成 */
 async function exportBackup() {
-  const name = backupFileName();
-  const json = JSON.stringify(buildBackup(), null, 2);
-  const file = new File([json], name, { type: "application/json" });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: name });
-      settingsStore.set({ lastBackupAt: new Date().toISOString() });
-      return true;
-    } catch (e) {
-      if (e && e.name === "AbortError") return false; // 使用者取消分享
-      // 其他錯誤（例如不允許分享）→ 改用下載
-    }
-  }
-  const url = URL.createObjectURL(file);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.rel = "noopener";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
-  settingsStore.set({ lastBackupAt: new Date().toISOString() });
-  return true;
+  const done = await shareJsonFile(backupFileName(), JSON.stringify(buildBackup(), null, 2));
+  if (done) settingsStore.set({ lastBackupAt: new Date().toISOString() });
+  return done;
 }
 
 /** 匯入前確認（底部面板）：顯示備份時間、內容數量、警告 */

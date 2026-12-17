@@ -8,6 +8,7 @@ import { html, render } from "../../core/html.js";
 import { openSheet } from "../../core/sheet.js";
 import { clearLabel, wireClearButtons } from "../../core/fieldClear.js";
 import { tripStore, NAME_MAX, DESTINATION_MAX } from "../../data/trips.js";
+import { openDeleteTripConfirm } from "./tripShareUi.js";
 
 export function openTripForm({ trip = null, onSaved, onDeleted } = {}) {
   const isEdit = Boolean(trip);
@@ -92,16 +93,16 @@ export function openTripForm({ trip = null, onSaved, onDeleted } = {}) {
 
       const delBtn = panel.querySelector('[data-action="delete"]');
       if (delBtn) {
-        delBtn.addEventListener("click", () => {
-          if (!window.confirm(`確定要刪除「${trip.name}」嗎？這個動作無法復原。`)) return;
-          const result = tripStore.remove(trip.id);
-          if (!result.ok) {
-            showErrors(result.errors);
-            return;
-          }
-          close();
-          if (onDeleted) onDeleted();
-        });
+        // v0.16.0：確認改成底部面板（匯入的旅程可以一起刪除匯入時新增的地點）
+        delBtn.addEventListener("click", () =>
+          openDeleteTripConfirm({
+            trip: tripStore.get(trip.id) || trip,
+            onDone: () => {
+              close();
+              if (onDeleted) onDeleted();
+            },
+          })
+        );
       }
     },
   });
