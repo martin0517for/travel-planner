@@ -51,3 +51,14 @@
   line-height: 1.6;
 }
 .imp-warn .icon { width: 18px; height: 18px; flex-shrink: 0; color: var(--color-danger); }
+
+/* 分享 App（v0.16.1） */
+.set-url {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-ink-soft);
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
+}
+.set-btns .btn .icon { width: 18px; height: 18px; }

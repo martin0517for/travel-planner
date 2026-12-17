@@ -8,6 +8,7 @@
  *       不支援分享的瀏覽器改成直接下載。成功後記下「上次備份」時間（取消分享不算）。
  *     - 匯入：選檔案 → 嚴格檢查（data/backup.js）→ 底部面板顯示內容與警告 →「取代全部」才寫入。
  *       檢查不過就整份拒絕，手機資料不動。
+ *   分享 App（v0.16.1）：正式網址、「複製網址」「分享」（iPhone 分享選單）
  *   關於：只有版本號（使用者決定）
  */
 import { html, render } from "../../core/html.js";
@@ -53,6 +54,16 @@ function paint(container) {
         <input type="file" accept=".json,application/json" data-file hidden />
       </div>
 
+      <div class="set-sec">分享 App</div>
+      <div class="set-card">
+        <div class="set-url mono">${APP_URL}</div>
+        <div class="set-btns">
+          <button type="button" class="btn btn--primary" data-action="copy-url">複製網址</button>
+          ${canShareUrl() ? html`<button type="button" class="btn btn--ghost" data-action="share-url">${icon("share")}分享</button>` : ""}
+        </div>
+        <p class="set-note">對方打開後是空的 App，資料只存在各自的手機。要給他行程，請用旅程的「詳細 → 分享」。</p>
+      </div>
+
       <div class="set-sec">關於</div>
       <div class="set-card">
         <div class="set-row"><span>版本</span><span class="mono">${APP_VERSION}</span></div>
@@ -68,6 +79,26 @@ function paint(container) {
       paint(container);
     })
   );
+  // 分享 App（v0.16.1）：一律用正式網址，不帶目前的路徑（旅程 id）
+  const copyBtn = container.querySelector('[data-action="copy-url"]');
+  copyBtn.addEventListener("click", async () => {
+    if (await copyText(APP_URL)) {
+      copyBtn.textContent = "已複製";
+      setTimeout(() => (copyBtn.textContent = "複製網址"), 2000);
+    } else {
+      window.alert(`無法自動複製，請長按下面的網址複製：\n\n${APP_URL}`);
+    }
+  });
+  const shareUrlBtn = container.querySelector('[data-action="share-url"]');
+  if (shareUrlBtn)
+    shareUrlBtn.addEventListener("click", async () => {
+      try {
+        await navigator.share({ title: "旅行規劃", url: APP_URL });
+      } catch {
+        /* 使用者取消分享 */
+      }
+    });
+
   container.querySelector('[data-action="export"]').addEventListener("click", async () => {
     await exportBackup();
     paint(container);
@@ -134,6 +165,23 @@ function openImportConfirm(parsed, onDone) {
       });
     },
   });
+}
+
+/** App 的正式網址（設定頁「分享 App」） */
+const APP_URL = "https://martin0517for.github.io/travel-planner/";
+
+function canShareUrl() {
+  return Boolean(navigator.share);
+}
+
+/** 複製文字到剪貼簿 → true＝成功 */
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** ISO → 本地時間「2026-11-01 21:40」 */
